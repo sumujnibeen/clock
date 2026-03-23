@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clock">
+<link rel="manifest" href="./manifest.json">
+<title>Circular Clock</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    touch-action: none;
+  }
+
+  .clock-container {
+    position: relative;
+    width: 90vmin;
+    height: 90vmin;
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .ring-date {
+    width: 100%; height: 100%;
+    background: #0a0a12;
+    border: 2px solid #1a2a50;
+    top: 0; left: 0;
+    box-shadow: 0 0 30px rgba(20,50,120,0.4), inset 0 0 20px rgba(0,0,0,0.7);
+  }
+
+  .ring-month {
+    width: 78.57%; height: 78.57%;
+    background: #060610;
+    border: 2px solid #152040;
+    top: 10.71%; left: 10.71%;
+    box-shadow: 0 0 20px rgba(15,40,100,0.4), inset 0 0 15px rgba(0,0,0,0.7);
+  }
+
+  .ring-day {
+    width: 57.14%; height: 57.14%;
+    background: #030308;
+    border: 2px solid #0f1830;
+    top: 21.43%; left: 21.43%;
+    box-shadow: 0 0 15px rgba(10,30,80,0.4), inset 0 0 10px rgba(0,0,0,0.7);
+  }
+
+  .clock-face {
+    position: absolute;
+    width: 38.1%; height: 38.1%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #050510 60%, #020208);
+    border-radius: 50%;
+    border: 2px solid #0e2870;
+    box-shadow: 0 0 25px rgba(10,30,100,0.6), inset 0 0 20px rgba(0,0,0,0.9);
+    z-index: 10;
+  }
+
+  .clock-face::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(40,90,200,0.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 0.3; transform: scale(1); }
+    50%      { opacity: 0.8; transform: scale(1.02); }
+  }
+
+  .hands-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 20;
+    overflow: visible;
+  }
+
+  .ring-label {
+    position: absolute;
+    transform-origin: center;
+    font-size: clamp(6px, 2vmin, 11px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #2a4070;
+    pointer-events: none;
+    user-select: none;
+  }
+  .ring-label.active-date  { color: #00bfff; text-shadow: 0 0 8px rgba(0,191,255,0.8); }
+  .ring-label.active-month { color: #4488ff; text-shadow: 0 0 8px rgba(68,136,255,0.8); }
+  .ring-label.active-day   { color: #7eb8ff; text-shadow: 0 0 8px rgba(126,184,255,0.8); }
+
+  /* Install banner */
+  #install-banner {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0d1f44;
+    border: 1px solid #2255aa;
+    color: #7eb8ff;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 0 20px rgba(34,102,255,0.4);
+    display: none;
+  }
+  #install-banner span { color: #00bfff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="clock-container" id="clockContainer">
+  <div class="ring ring-date"  id="ringDate"></div>
+  <div class="ring ring-month" id="ringMonth"></div>
+  <div class="ring ring-day"   id="ringDay"></div>
+  <div class="clock-face"></div>
+
+  <svg class="hands-svg" viewBox="-100 -100 200 200">
+    <line id="hr-hand"  x1="0" y1="5"  x2="0" y2="-28"
+          stroke="#ffffff" stroke-width="3" stroke-linecap="round"
+          style="filter:drop-shadow(0 0 4px rgba(255,255,255,0.5))"/>
+    <line id="min-hand" x1="0" y1="5"  x2="0" y2="-36"
+          stroke="#ccddff" stroke-width="2" stroke-linecap="round"
+          style="filter:drop-shadow(0 0 4px rgba(100,150,255,0.5))"/>
+    <line id="sec-hand" x1="0" y1="8"  x2="0" y2="-42"
+          stroke="#2266ff" stroke-width="1.2" stroke-linecap="round"
+          style="filter:drop-shadow(0 0 6px rgba(34,102,255,1))"/>
+    <circle cx="0" cy="0" r="3.5" fill="#4488ff"
+            style="filter:drop-shadow(0 0 6px rgba(68,136,255,0.9))"/>
+  </svg>
+</div>
+
+<div id="install-banner">📲 Tap to <span>Add to Home Screen</span></div>
+
+<script>
+  // --- Service Worker ---
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // --- Wake Lock (screen stays on) ---
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        await navigator.wakeLock.request('screen');
+      }
+    } catch(e) {}
+  }
+  requestWakeLock();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+
+  // --- Install prompt ---
+  let deferredPrompt;
+  const banner = document.getElementById('install-banner');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.style.display = 'block';
+  });
+  banner.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    banner.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => { banner.style.display = 'none'; });
+
+  // --- Clock ---
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const DAYS   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+  function placeLabels(containerId, labels, radiusPct, activeIdx, activeClass) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.ring-label').forEach(e => e.remove());
+    const total = labels.length;
+    labels.forEach((label, i) => {
+      const angle = (360 / total) * i - 90;
+      const rad   = angle * Math.PI / 180;
+      const cx    = 50 + radiusPct * Math.cos(rad);
+      const cy    = 50 + radiusPct * Math.sin(rad);
+      const span  = document.createElement('span');
+      span.textContent = label;
+      span.className   = 'ring-label' + (i === activeIdx ? ' ' + activeClass : '');
+      span.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;transform:translate(-50%,-50%) rotate(${angle+90}deg)`;
+      container.appendChild(span);
+    });
+  }
+
+  const hrHand  = document.getElementById('hr-hand');
+  const minHand = document.getElementById('min-hand');
+  const secHand = document.getElementById('sec-hand');
+
+  function tick() {
+    const now  = new Date();
+    const secs = now.getSeconds();
+    const mins = now.getMinutes();
+    const hrs  = now.getHours();
+
+    hrHand .setAttribute('transform', `rotate(${(hrs%12)*30 + mins*0.5})`);
+    minHand.setAttribute('transform', `rotate(${mins*6 + secs*0.1})`);
+    secHand.setAttribute('transform', `rotate(${secs*6})`);
+
+    const dates = [];
+    for (let d = 1; d <= 31; d++) dates.push(d < 10 ? '0'+d : ''+d);
+    placeLabels('ringDate',  dates,  42, now.getDate()-1, 'active-date');
+    placeLabels('ringMonth', MONTHS, 42, now.getMonth(),  'active-month');
+    placeLabels('ringDay',   DAYS,   42, now.getDay(),    'active-day');
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
